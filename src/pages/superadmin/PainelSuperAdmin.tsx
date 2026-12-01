@@ -10,7 +10,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logoIcon from "../../assets/logo-icon.svg";
 import { Button } from "../../components/ui/Button";
-import { ItemEditavel } from "../../components/ui/ItemEditavel";
 import { Selo } from "../../components/ui/Selo";
 import { ThemeToggle } from "../../components/ui/ThemeToggle";
 import { TituloPagina } from "../../components/ui/TituloPagina";
@@ -256,36 +255,52 @@ export function PainelSuperAdmin() {
           {!isLoading && !errorMessage && tenantsFiltrados.length > 0 && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {tenantsFiltrados.map((tenant) => (
-                <ItemEditavel
+                <div
                   key={tenant.id}
-                  variante="card"
-                  inativo={tenant.status !== "ativo"}
                   data-testid={`tenant-card-${tenant.nome_fantasia}`}
-                  aria-label={`Editar estabelecimento ${tenant.nome_fantasia}`}
-                  onClick={() => setTenantEditando(tenant)}
+                  className={`flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgb(0_0_0_/0.06)] transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none dark:hover:border-slate-700 ${
+                    tenant.status !== "ativo" ? "opacity-70" : ""
+                  }`}
                 >
-                  <div className="flex w-full items-start justify-between gap-2">
-                    <div>
-                      <p className="text-corpo font-semibold text-slate-900 dark:text-white">
-                        {tenant.nome_fantasia}
-                      </p>
-                      <p className="text-legenda text-slate-500 dark:text-slate-400">
-                        {tenant.cnpj_cpf}
-                      </p>
+                  <button
+                    type="button"
+                    aria-label={`Editar estabelecimento ${tenant.nome_fantasia}`}
+                    onClick={() => setTenantEditando(tenant)}
+                    className="flex flex-1 cursor-pointer flex-col gap-3 p-4 text-left transition-colors hover:bg-slate-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marca-600 dark:hover:bg-slate-800/60"
+                  >
+                    <div className="flex w-full items-start justify-between gap-2">
+                      <div>
+                        <p className="text-corpo font-semibold text-slate-900 dark:text-white">
+                          {tenant.nome_fantasia}
+                        </p>
+                        <p className="text-legenda text-slate-500 dark:text-slate-400">
+                          {tenant.cnpj_cpf}
+                        </p>
+                      </div>
+                      <Selo
+                        tom={TOM_STATUS_TENANT[tenant.status]}
+                        riscado={tenant.status === "cancelado"}
+                        className="shrink-0"
+                      >
+                        {STATUS_LABEL[tenant.status]}
+                      </Selo>
                     </div>
-                    <Selo
-                      tom={TOM_STATUS_TENANT[tenant.status]}
-                      riscado={tenant.status === "cancelado"}
-                      className="shrink-0"
-                    >
-                      {STATUS_LABEL[tenant.status]}
-                    </Selo>
-                  </div>
 
-                  <p className="text-legenda text-slate-400 dark:text-slate-500">
-                    Criado em {formatDataHora(tenant.criado_em)}
-                  </p>
-                </ItemEditavel>
+                    <p className="text-legenda text-slate-400 dark:text-slate-500">
+                      Criado em {formatDataHora(tenant.criado_em)}
+                    </p>
+                  </button>
+
+                  <div className="border-t border-slate-100 px-4 py-3 dark:border-slate-800">
+                    <Button
+                      onClick={() => handleAcessarComo(tenant)}
+                      isLoading={acessandoComoId === tenant.id}
+                      className="w-full"
+                    >
+                      Acessar como
+                    </Button>
+                  </div>
+                </div>
               ))}
             </div>
           )}
@@ -302,8 +317,6 @@ export function PainelSuperAdmin() {
         tenant={tenantEditando}
         onClose={() => setTenantEditando(null)}
         onSaved={handleTenantEditado}
-        onAcessarComo={handleAcessarComo}
-        acessandoComo={acessandoComoId === tenantEditando?.id}
       />
     </div>
   );
