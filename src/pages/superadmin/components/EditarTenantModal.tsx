@@ -17,8 +17,6 @@ interface EditarTenantModalProps {
   tenant: TenantAdminItem | null;
   onClose: () => void;
   onSaved: (tenantAtualizado: TenantAdminItem) => void;
-  onAcessarComo?: (tenant: TenantAdminItem) => void;
-  acessandoComo?: boolean;
 }
 
 const STATUS_LABEL: Record<TenantStatus, string> = {
@@ -33,8 +31,6 @@ export function EditarTenantModal({
   tenant,
   onClose,
   onSaved,
-  onAcessarComo,
-  acessandoComo = false,
 }: EditarTenantModalProps) {
   const [nomeFantasia, setNomeFantasia] = useState("");
   const [cnpjCpf, setCnpjCpf] = useState("");
@@ -346,21 +342,11 @@ export function EditarTenantModal({
               Status atual: <strong>{STATUS_LABEL[tenant.status]}</strong>
             </span>
             <div className="flex flex-wrap gap-2">
-              {onAcessarComo && (
-                <Button
-                  variant="secondary"
-                  isLoading={acessandoComo}
-                  disabled={isSubmitting || alterandoStatus}
-                  onClick={() => onAcessarComo(tenant)}
-                >
-                  Acessar como
-                </Button>
-              )}
               {tenant.status !== "ativo" && (
                 <Button
                   variant="secondary"
                   isLoading={alterandoStatus}
-                  disabled={isSubmitting || acessandoComo}
+                  disabled={isSubmitting}
                   onClick={() => void handleMudarStatus("ativo")}
                 >
                   Reativar
@@ -370,7 +356,7 @@ export function EditarTenantModal({
                 <Button
                   variant="secondary"
                   isLoading={alterandoStatus}
-                  disabled={isSubmitting || acessandoComo}
+                  disabled={isSubmitting}
                   onClick={() => void handleMudarStatus("suspenso")}
                 >
                   Suspender
