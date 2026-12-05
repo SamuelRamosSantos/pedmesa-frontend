@@ -5,7 +5,7 @@
 # =============================================================
 
 # ---- Estágio 1: build da SPA ----
-FROM node:26.13.1-alpine3.24 AS build
+FROM node:26.14.0-alpine3.24 AS build
 
 WORKDIR /app
 
